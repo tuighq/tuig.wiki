@@ -1,6 +1,12 @@
 # Licence decision
 
-Research for issue #6. Checked on 2026-10-26. **Status: decision pending.** This is research, not legal advice.
+Research for issue #6. Checked on 2026-10-26. This is research, not legal advice.
+
+## Decision (2026-10-26)
+
+**Status: decided.** Paul chose **AGPLv3 for the whole repository** and **DCO sign-off** for contributions, as recommended below. The `LICENSE` and `CONTRIBUTING.md` files were added to the repository, and GitHub detects the licence as AGPL-3.0. No commercial `ee` directory for now.
+
+Still to do outside the repo: check employment-contract IP and outside-work clauses, and write a trademark policy after the search in issue #5.
 
 ## Summary
 
