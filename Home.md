@@ -3,3 +3,4 @@ Documentation and research findings for Cairn. Work is tracked in [Issues](https
 ## Research
 
 - [[Competitor Analysis]] (issue #3)
+- [[Copilot Metrics API]] (wedge decision, see issue #3)

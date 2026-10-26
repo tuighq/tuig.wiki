@@ -73,6 +73,17 @@ Overall: **the wedge as originally stated is not confirmed.** The open space tha
 
 Paul should decide whether to keep going with the DORA-first plan, narrow it to one of the differentiators above, or revisit the earlier alternatives.
 
+## Wedge decision (2026-10-26)
+
+Paul decided the wedge is **tight GitHub integration**: GitHub only, delivered as a GitHub App, using GitHub-native data. Two differentiators were chosen from the candidates above:
+
+1. **Currency with DORA.** Implement the current five-metric definitions, including failed deployment recovery time and deployment rework rate.
+2. **AI impact using Copilot metrics.** Join GitHub's Copilot usage data with Cairn's own DORA data. Feasibility notes are on [[Copilot Metrics API]].
+
+Not selected for now: transparency of the numbers as a headline differentiator, and a free tier for public repositories. The "preview what this rule counts" view stays in the plan as a trust feature.
+
+The consequence for scope is that sources other than GitHub (GitLab, Jira, incident tools) stay out of v1, as already planned.
+
 ## What I could not verify
 
 - DX's actual prices. The only figure is a competitor's secondary source.
