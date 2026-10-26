@@ -7,3 +7,4 @@ Documentation and research findings for Cairn. Work is tracked in [Issues](https
 - [[Licence Decision]] (issue #6, decided: AGPLv3 and DCO)
 - [[Trademark Search]] (issue #5, KAIRN near-conflict, advice recommended)
 - [[Eolas Name Check]] (alternative name, identical UK mark found)
+- [[Name Shortlist]] (screened candidates: tomhas, bealach, tuig, stiuir)
