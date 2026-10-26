@@ -1,67 +1,94 @@
 # Copilot metrics API
 
-Research on whether Cairn can build an AI-impact feature on GitHub's Copilot usage metrics. Checked on 2026-10-26 against GitHub's documentation, read through a summarising fetch tool. Part of the wedge decision recorded on [[Competitor Analysis]].
+Research on whether Cairn can build an AI-impact feature on GitHub's Copilot data. First written 2026-10-26 from GitHub's documentation, then extended the same day by the spike in issue #52, which also inspected real public pull requests. Part of the wedge decision recorded on [[Competitor Analysis]].
 
 ## Summary
 
-- A **GitHub App can read the data.** GitHub's permissions page lists an "Organization Copilot metrics" read permission that works with installation access tokens.
-- The data is **daily, organisation and repository level**, delivered as signed download links. It includes pull request metrics for Copilot-authored and Copilot-reviewed PRs.
+- **The API is generally available.** GitHub's changelog announced GA on 2026-02-27, and repository-level reports went GA on 2026-07-17.
+- **A GitHub App can read it.** The "Organization Copilot metrics" read permission works with installation access tokens.
+- **The report data is daily, at organisation and repository level.** It includes pull request metrics for Copilot-authored and Copilot-reviewed PRs, but it has no per-PR rows.
+- **Per-PR attribution does not need that API.** Pull requests from the Copilot coding agent and reviews from Copilot code review are identifiable from ordinary GitHub data, which Cairn already receives through webhooks. This works without the metrics permission and without an organisation. See the spike results below.
+- **"Copilot-assisted" work cannot be attributed reliably.** Completions and chat in an IDE leave no trace on a PR.
 - **The legacy Copilot Metrics API is closed** (April 2026). Older tutorials describe an API that no longer exists.
-- **Limits:** only for organisations with Copilot, daily rather than per-PR granularity, Copilot only, and GA status unconfirmed.
 
-## Access
+## Spike results (issue #52)
+
+### 1. Is the API generally available?
+
+Yes. GitHub's [GA announcement](https://github.blog/changelog/2026-02-27-copilot-metrics-is-now-generally-available) (2026-02-27) lists the usage dashboards plus enterprise, organisation and user-level APIs as generally available, along with fine-grained access controls. The earlier [closing-down notice](https://github.blog/changelog/2026-01-29-closing-down-notice-of-legacy-copilot-metrics-apis/) called the replacement "public preview", so that wording is out of date. [Repository-level reports](https://github.blog/changelog/2026-07-17-repository-level-github-copilot-usage-metrics-generally-available/) went GA on 2026-07-17.
+
+The announcement does not name a plan or licence tier. A third-party guide says organisation-level reporting works for all organisation types, including Free and Team, which I could not confirm from GitHub.
+
+### 2. File format and schema
+
+- **Delivery:** each call returns `download_links`, signed URLs that expire, plus `report_day` or `report_start_day` and `report_end_day`. Some day endpoints can return 204 with no content.
+- **Format:** GitHub's reference describes the reports as NDJSON exports. The [example schema page](https://docs.github.com/en/copilot/reference/copilot-usage-metrics/example-schema) shows JSON arrays and does not say which it is, so a parser should accept both until a real file is inspected. No real report was downloaded, because that needs an organisation with Copilot.
+- **Repository report (`repos-1-day`):** one row per repository with activity that day. Fields are `day`, `organization_id`, `enterprise_id` (when an enterprise owns the org), `repo_id` (integer), `repo_owner_name`, `repo_name`, `repo_visibility`, `pull_requests` and `pull_request_review_times`.
+- **`pull_requests` object:** `total_created`, `total_reviewed`, `total_merged`, `total_created_by_copilot`, `total_merged_created_by_copilot`, `total_reviewed_by_copilot`, `total_merged_reviewed_by_copilot`, `median_minutes_to_merge`, `median_minutes_to_merge_copilot_authored` (not present in every row), `median_minutes_to_merge_copilot_reviewed`, `total_suggestions`, `total_applied_suggestions`, `total_copilot_suggestions`, `total_copilot_applied_suggestions` and `copilot_suggestions_by_comment_type`.
+- **`pull_request_review_times`:** an array, empty when no qualifying PRs merged. Each item has `authored_by`, `reviewed_by`, `total_merged` and median and 90th-percentile minutes for ready-to-first-review, first-to-final-review and final-review-to-merge. The values of `authored_by` and `reviewed_by` are not documented.
+- **Organisation aggregate (28-day example):** `day_totals` array, `organization_id`, `copilot_feature_engagement`, `report_start_day` and `report_end_day`. Each day entry has the same aggregate fields, including a `pull_requests` object and `totals_by_ide`, `totals_by_feature`, `totals_by_language_feature`, `totals_by_language_model` and others.
+- **User reports (`users-1-day`, `users-28-day`):** one record per user, with `user_id` and `user_login`, activity and line counts, feature flags such as `used_agent` and `used_copilot_coding_agent`, and `ai_credits_used`.
+
+`repo_id` is a GitHub repository id, so it can be joined to the repositories Cairn already tracks.
+
+### 3. How Copilot-authored pull requests appear
+
+Checked on 2026-10-26 against real public pull requests, using the GitHub REST API. I looked at three coding-agent PRs (two open, one merged) and one PR reviewed by Copilot. Webhook payloads were not captured in this spike, because that needs the app installed. GitHub's webhook `pull_request` object is expected to match the REST representation, but this is unverified.
+
+| Signal | What was observed |
+|---|---|
+| Coding agent as PR author | `user.login` is `Copilot`, `user.type` is `Bot`, `user.id` is 198982749. The PR is opened as a draft, usually with a `[WIP]` title, and the assignees include `Copilot` and the human who assigned it |
+| Coding agent commits | Author is the bot (`Copilot`, type `Bot`) and committer is `web-flow`. The first commit was "Initial plan", so a lead time that starts at the first commit would include agent planning time |
+| Who merges | A human. In the merged example `merged_by` was a normal user, so the PR author stays `Copilot` while the merger is the person who accepted it |
+| Branch name | Usually `copilot/...`, but one agent PR used a different branch name. **Branch prefix is not a reliable signal** |
+| Copilot code review | Reviews come from a bot with id 175728472. The review shows login `copilot-pull-request-reviewer[bot]`, while a `/users` lookup for the same id returns login `Copilot`. **Match on the numeric id, not the login** |
+| Copilot-assisted human PRs | The PR is authored by a human. In one squash-merged PR the commit message carried `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>` trailers. That is a different id from the coding agent, so there are several Copilot identities |
+| IDE completions and chat | Leave no trace on the PR, so they cannot be attributed |
+
+Sample size is small (a handful of public PRs on one day), so these are patterns to test, not guarantees.
+
+### Decision
+
+- **Go: per-PR attribution of coding-agent-authored PRs and Copilot-reviewed PRs**, using known bot ids from Cairn's own webhook and event data. This is reliable in the samples, needs no extra permission, works for any repo including public and personal-account repos, and lets Cairn compute lead time, rework and change failure rate for agent-authored versus other PRs.
+- **No-go: claiming coverage of "Copilot-assisted" work.** Co-author trailers give a partial, undercounted signal at best, so if shown it must be labelled as a lower bound.
+- **Treat the metrics API as a second, optional source** for adoption and usage (active users, features, lines suggested and accepted) and for GitHub's own PR figures as a cross-check.
+
+## Access to the metrics API
 
 | Question | Answer |
 |---|---|
-| Endpoints | `/orgs/{org}/copilot/metrics/reports/...` with `organization-1-day`, `organization-28-day/latest`, `repos-1-day`, `users-1-day`, `users-28-day/latest` and `user-teams-1-day`. The enterprise equivalents live under `/enterprises/{enterprise}/copilot/metrics/reports/...` |
+| Endpoints | `/orgs/{org}/copilot/metrics/reports/...` with `organization-1-day`, `organization-28-day/latest`, `repos-1-day`, `users-1-day`, `users-28-day/latest` and `user-teams-1-day`. Enterprise equivalents are under `/enterprises/{enterprise}/copilot/metrics/reports/...` |
 | GitHub App permission | "Organization Copilot metrics" (read), on the [permissions page for GitHub Apps](https://docs.github.com/en/rest/overview/permissions-required-for-github-apps). No additional permissions needed |
 | Who can call it with a user token | Organisation owners, or users with the fine-grained "View Organization Copilot Metrics" permission |
-| Prerequisite | The "Copilot usage metrics" policy must be enabled (the docs state this for enterprise endpoints) |
-| Delivery | Each call returns `download_links`, an array of signed URLs that expire. The files are fetched in a second step. A third-party guide says the files are NDJSON, which the GitHub docs page I read does not state |
-| History | Enterprise 1-day and user reports are available from 2025-10-10, with history up to one year. The retention for the organisation, repository and team reports is not stated on the page I read |
+| Prerequisite | The "Copilot usage metrics" policy must be enabled |
+| History | Enterprise 1-day and user reports are available from 2025-10-10, with history up to one year. Retention for the organisation, repository and team reports is not stated |
 | API version header | The docs recommend `X-GitHub-Api-Version: 2026-03-10` |
-
-## Data available
-
-From the [usage metrics reference](https://docs.github.com/en/copilot/reference/copilot-usage-metrics/copilot-usage-metrics):
-
-- **Per user:** prompts, code generation and acceptance counts, lines suggested and added, flags for chat, agent, CLI, coding agent and code review use, and AI credits used.
-- **Per organisation:** daily, weekly and monthly active users by feature, totals by IDE, language, model and feature, and an AI adoption phase breakdown.
-- **Pull requests (organisation and repository level):** created, reviewed, merged, suggestions and applied suggestions. Copilot-specific fields include `total_created_by_copilot`, `total_merged_created_by_copilot`, `total_reviewed_by_copilot`, `median_minutes_to_merge`, `median_minutes_to_merge_copilot_authored` and `median_minutes_to_merge_copilot_reviewed`.
-- **Review stage times (repository reports):** median and 90th percentile for ready-to-first-review, first-to-final-review and final-review-to-merge. These cover human-reviewed PRs only.
-- **Per repository:** one row per repository with pull request activity that day, including its visibility.
-- **Per team:** the user-teams report maps users to teams, and joining it with the user report gives team metrics. Teams with fewer than 5 seated users are excluded.
-
-## Status of the legacy APIs
-
-GitHub's [closing-down notice](https://github.blog/changelog/2026-01-29-closing-down-notice-of-legacy-copilot-metrics-apis/) (2026-01-29) set these dates:
-
-- 2026-03-02: user-level feature engagement metrics API and Direct Data Access API.
-- 2026-04-02: Copilot Metrics API.
-
-The notice described the replacement endpoints as in public preview, with general availability "in the near future". The current docs show no preview notice, but I did not find an explicit GA announcement. One vendor (Port) says team-level metrics are not supported in the new API, while GitHub's reference describes the user-teams report. I did not reconcile the two.
+| Teams | The user-teams report maps users to teams, and joining it with user reports gives team metrics. Teams with fewer than 5 seated users are excluded. One vendor (Port) says team-level metrics are not supported in the new API, which I did not reconcile with GitHub's reference |
 
 ## Implications for Cairn
 
-- The data fits a "Copilot adoption versus delivery performance" view. Daily repository-level pull request fields can sit alongside Cairn's own deployment and lead-time series.
-- **Per-PR attribution is not in these reports.** Comparing Copilot-authored changes to others at PR level would need Cairn's own event data. How Copilot-authored PRs show up in webhooks has not been checked.
-- **Permission timing matters.** Adding a permission to a GitHub App later asks each installation owner to approve it. Decide whether to request "Organization Copilot metrics" at registration (issue #12).
-- **Dogfooding needs an organisation.** The API is organisation-level, so Cairn can only measure its own Copilot use from an organisation with Copilot seats, not from a personal account repo (see the repo-home decision in issue #7).
-- **The audience is narrower.** Only organisations with Copilot, the policy enabled, and an installer with the right permission will see anything. The product needs clear empty states for the rest.
-- **Competitors cover Copilot too.** Swarmia lists a GitHub Copilot integration. The differentiator is the join with DORA data from the same GitHub App, not the Copilot data alone.
+- **The AI-impact comparison can start from webhooks alone.** Agent-authored versus other PRs, and Copilot-reviewed versus not, need no Copilot permission and no organisation.
+- **Dogfooding is easier than first thought.** Cairn's own repo can dogfood PR-level attribution if Copilot coding agent or code review is used on it. The metrics API still needs an organisation with Copilot seats (see issue #7).
+- **Permission timing still matters if the API is used.** Adding a permission to a GitHub App later asks each installation owner to approve it (issue #12).
+- **Privacy:** the user reports contain `user_login`. Cairn's aggregate-only principle means those reports should not be ingested in v1.
+- **The audience for the API data is narrower.** Only organisations with Copilot, the policy enabled and an installer with the right permission will see it.
+- **Competitors cover Copilot too.** Swarmia lists a GitHub Copilot integration. The differentiator is the join with DORA data from the same GitHub App.
 
 ## Unverified
 
-- Whether the usage metrics API is generally available.
-- The exact file format and schema of the report files.
-- How Copilot-authored pull requests appear in webhook payloads.
-- Which Copilot plans include the metrics, since the pages I read refer only to "licensed" users.
-- The last 2,000 characters of the permissions page and the last 18,000 of the metrics reference were not read.
+- A real report file, since none was downloaded. Format (NDJSON or a JSON array) and exact field values are from documentation only.
+- Webhook payloads for Copilot-authored PRs. The observations come from the REST API.
+- Which Copilot plans include the metrics.
+- The values of `authored_by` and `reviewed_by` in the review-times report.
+- Whether squash-merging an agent PR preserves any Copilot attribution on the merged commit.
+- Whether the bot ids are stable over time. They differ between the coding agent, the reviewer and the Copilot app.
 
 ## Sources
 
-- [Copilot usage metrics REST endpoints](https://docs.github.com/en/rest/copilot/copilot-usage-metrics)
-- [Copilot usage metrics reference](https://docs.github.com/en/copilot/reference/copilot-usage-metrics/copilot-usage-metrics)
-- [Permissions required for GitHub Apps](https://docs.github.com/en/rest/overview/permissions-required-for-github-apps)
+- [Copilot metrics is now generally available](https://github.blog/changelog/2026-02-27-copilot-metrics-is-now-generally-available)
+- [Repository-level usage metrics generally available](https://github.blog/changelog/2026-07-17-repository-level-github-copilot-usage-metrics-generally-available/)
 - [Closing down notice of legacy Copilot metrics APIs](https://github.blog/changelog/2026-01-29-closing-down-notice-of-legacy-copilot-metrics-apis/)
-- [Port: GitHub Copilot integration](https://www.docs.port.io/build-your-software-catalog/sync-data-to-catalog/ai-agents/github-copilot) and [DX: legacy Copilot API migration](https://docs.getdx.com/knowledgebase/legacy-github-copilot-api-migration/) (third-party)
+- [Copilot usage metrics REST endpoints](https://docs.github.com/en/rest/copilot/copilot-usage-metrics)
+- [Copilot usage metrics reference](https://docs.github.com/en/copilot/reference/copilot-usage-metrics/copilot-usage-metrics) and [example schema](https://docs.github.com/en/copilot/reference/copilot-usage-metrics/example-schema)
+- [Permissions required for GitHub Apps](https://docs.github.com/en/rest/overview/permissions-required-for-github-apps)
+- Third-party: [Port](https://www.docs.port.io/build-your-software-catalog/sync-data-to-catalog/ai-agents/github-copilot) and [DX](https://docs.getdx.com/knowledgebase/legacy-github-copilot-api-migration/)
