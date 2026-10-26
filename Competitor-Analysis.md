@@ -78,7 +78,7 @@ Paul should decide whether to keep going with the DORA-first plan, narrow it to 
 Paul decided the wedge is **tight GitHub integration**: GitHub only, delivered as a GitHub App, using GitHub-native data. Two differentiators were chosen from the candidates above:
 
 1. **Currency with DORA.** Implement the current five-metric definitions, including failed deployment recovery time and deployment rework rate.
-2. **AI impact using Copilot metrics.** Join GitHub's Copilot usage data with Cairn's own DORA data. Feasibility notes are on [[Copilot Metrics API]].
+2. **AI impact using Copilot metrics.** Join Copilot data with Cairn's own DORA data. The spike (issue #52) found that PR-level attribution comes from webhook events, with GitHub's Copilot usage metrics API as an optional second source for adoption and usage. Details are on [[Copilot Metrics API]].
 
 Not selected for now: transparency of the numbers as a headline differentiator, and a free tier for public repositories. The "preview what this rule counts" view stays in the plan as a trust feature.
 
