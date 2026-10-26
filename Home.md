@@ -1,4 +1,4 @@
-Documentation and research findings for Tuig (formerly called Cairn). Work is tracked in [Issues](https://github.com/baggerspion/tuig/issues), starting at #1.
+Documentation and research findings for Tuig (formerly called Cairn). Work is tracked in [Issues](https://github.com/tuighq/tuig/issues), starting at #1.
 
 ## Research
 

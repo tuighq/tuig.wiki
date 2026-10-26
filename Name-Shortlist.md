@@ -4,7 +4,7 @@ Screened on 2026-10-26 after the register checks on [[Trademark Search]] (Cairn)
 
 ## Decision (2026-10-26)
 
-**Tuig** was chosen (Irish for "understand"). The project was renamed from Cairn, and the repository is now `baggerspion/tuig`.
+**Tuig** was chosen (Irish for "understand"). The project was renamed from Cairn, and the repository is now `tuighq/tuig`.
 
 What was found for tuig specifically:
 
