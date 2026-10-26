@@ -1,13 +1,13 @@
 # Copilot metrics API
 
-Research on whether Cairn can build an AI-impact feature on GitHub's Copilot data. First written 2026-10-26 from GitHub's documentation, then extended the same day by the spike in issue #52, which also inspected real public pull requests. Part of the wedge decision recorded on [[Competitor Analysis]].
+Research on whether Tuig can build an AI-impact feature on GitHub's Copilot data. First written 2026-10-26 from GitHub's documentation, then extended the same day by the spike in issue #52, which also inspected real public pull requests. Part of the wedge decision recorded on [[Competitor Analysis]].
 
 ## Summary
 
 - **The API is generally available.** GitHub's changelog announced GA on 2026-02-27, and repository-level reports went GA on 2026-07-17.
 - **A GitHub App can read it.** The "Organization Copilot metrics" read permission works with installation access tokens.
 - **The report data is daily, at organisation and repository level.** It includes pull request metrics for Copilot-authored and Copilot-reviewed PRs, but it has no per-PR rows.
-- **Per-PR attribution does not need that API.** Pull requests from the Copilot coding agent and reviews from Copilot code review are identifiable from ordinary GitHub data, which Cairn already receives through webhooks. This works without the metrics permission and without an organisation. See the spike results below.
+- **Per-PR attribution does not need that API.** Pull requests from the Copilot coding agent and reviews from Copilot code review are identifiable from ordinary GitHub data, which Tuig already receives through webhooks. This works without the metrics permission and without an organisation. See the spike results below.
 - **"Copilot-assisted" work cannot be attributed reliably.** Completions and chat in an IDE leave no trace on a PR.
 - **The legacy Copilot Metrics API is closed** (April 2026). Older tutorials describe an API that no longer exists.
 
@@ -29,7 +29,7 @@ The announcement does not name a plan or licence tier. A third-party guide says 
 - **Organisation aggregate (28-day example):** `day_totals` array, `organization_id`, `copilot_feature_engagement`, `report_start_day` and `report_end_day`. Each day entry has the same aggregate fields, including a `pull_requests` object and `totals_by_ide`, `totals_by_feature`, `totals_by_language_feature`, `totals_by_language_model` and others.
 - **User reports (`users-1-day`, `users-28-day`):** one record per user, with `user_id` and `user_login`, activity and line counts, feature flags such as `used_agent` and `used_copilot_coding_agent`, and `ai_credits_used`.
 
-`repo_id` is a GitHub repository id, so it can be joined to the repositories Cairn already tracks.
+`repo_id` is a GitHub repository id, so it can be joined to the repositories Tuig already tracks.
 
 ### 3. How Copilot-authored pull requests appear
 
@@ -49,7 +49,7 @@ Sample size is small (a handful of public PRs on one day), so these are patterns
 
 ### Decision
 
-- **Go: per-PR attribution of coding-agent-authored PRs and Copilot-reviewed PRs**, using known bot ids from Cairn's own webhook and event data. This is reliable in the samples, needs no extra permission, works for any repo including public and personal-account repos, and lets Cairn compute lead time, rework and change failure rate for agent-authored versus other PRs.
+- **Go: per-PR attribution of coding-agent-authored PRs and Copilot-reviewed PRs**, using known bot ids from Tuig's own webhook and event data. This is reliable in the samples, needs no extra permission, works for any repo including public and personal-account repos, and lets Tuig compute lead time, rework and change failure rate for agent-authored versus other PRs.
 - **No-go: claiming coverage of "Copilot-assisted" work.** Co-author trailers give a partial, undercounted signal at best, so if shown it must be labelled as a lower bound.
 - **Treat the metrics API as a second, optional source** for adoption and usage (active users, features, lines suggested and accepted) and for GitHub's own PR figures as a cross-check.
 
@@ -65,12 +65,12 @@ Sample size is small (a handful of public PRs on one day), so these are patterns
 | API version header | The docs recommend `X-GitHub-Api-Version: 2026-03-10` |
 | Teams | The user-teams report maps users to teams, and joining it with user reports gives team metrics. Teams with fewer than 5 seated users are excluded. One vendor (Port) says team-level metrics are not supported in the new API, which I did not reconcile with GitHub's reference |
 
-## Implications for Cairn
+## Implications for Tuig
 
 - **The AI-impact comparison can start from webhooks alone.** Agent-authored versus other PRs, and Copilot-reviewed versus not, need no Copilot permission and no organisation.
-- **Dogfooding is easier than first thought.** Cairn's own repo can dogfood PR-level attribution if Copilot coding agent or code review is used on it. The metrics API still needs an organisation with Copilot seats (see issue #7).
+- **Dogfooding is easier than first thought.** Tuig's own repo can dogfood PR-level attribution if Copilot coding agent or code review is used on it. The metrics API still needs an organisation with Copilot seats (see issue #7).
 - **Permission timing still matters if the API is used.** Adding a permission to a GitHub App later asks each installation owner to approve it (issue #12).
-- **Privacy:** the user reports contain `user_login`. Cairn's aggregate-only principle means those reports should not be ingested in v1.
+- **Privacy:** the user reports contain `user_login`. Tuig's aggregate-only principle means those reports should not be ingested in v1.
 - **The audience for the API data is narrower.** Only organisations with Copilot, the policy enabled and an installer with the right permission will see it.
 - **Competitors cover Copilot too.** Swarmia lists a GitHub Copilot integration. The differentiator is the join with DORA data from the same GitHub App.
 

@@ -5,11 +5,11 @@ Research for issue #3. Checked on 2026-10-26. Pricing and feature claims come fr
 ## Summary
 
 - **Four Keys is not a competitor.** It is archived and unmaintained, and tied to a Google Cloud stack.
-- **Middleware is a direct competitor** that was not in the original list. It is open source (Apache-2.0) **and** has a hosted cloud app with a free 15-day trial, so it already combines the two things Cairn planned to combine. It also self-hosts with a single `docker run`.
+- **Middleware is a direct competitor** that was not in the original list. It is open source (Apache-2.0) **and** has a hosted cloud app with a free 15-day trial, so it already combines the two things Tuig planned to combine. It also self-hosts with a single `docker run`.
 - **Apache DevLake is the other open-source option.** It is broader and heavier, with a multi-step self-hosted setup.
-- **Open source plus hosted is not an open gap.** Middleware occupies it. Cairn would need a sharper reason to exist.
+- **Open source plus hosted is not an open gap.** Middleware occupies it. Tuig would need a sharper reason to exist.
 - **The "free tier" idea needs rethinking.** Swarmia is free for up to 9 developers, so a free tier for small teams does not differentiate.
-- **DORA has changed.** DORA now lists five metrics, not four (the rename came in 2023 and the fifth metric in 2024). Cairn's plan, and Middleware's README and site ("4 key DORA metrics"), use the older four-metric version.
+- **DORA has changed.** DORA now lists five metrics, not four (the rename came in 2023 and the fifth metric in 2024). Tuig's plan, and Middleware's README and site ("4 key DORA metrics"), use the older four-metric version.
 - **All three commercial tools are leaning into AI-impact measurement.** DORA on its own is becoming a baseline feature.
 
 ## Comparison
@@ -34,7 +34,7 @@ Research for issue #3. Checked on 2026-10-26. Pricing and feature claims come fr
 Notes:
 - DevLake is very active but still ships beta release tags.
 - Middleware's last tagged release is about 17 months old, though the repo has been pushed to more recently. That points to a slower-moving project, not a dead one.
-- Four Keys' README says the repository "is not currently maintained". It also notes that projects with releases but no deployments, such as libraries, work poorly because of how GitHub and GitLab present release data. Cairn's configurable deploy rule is aimed at exactly this problem.
+- Four Keys' README says the repository "is not currently maintained". It also notes that projects with releases but no deployments, such as libraries, work poorly because of how GitHub and GitLab present release data. Tuig's configurable deploy rule is aimed at exactly this problem.
 
 ## The DORA definition has changed
 
@@ -49,7 +49,7 @@ The [DORA history page](https://dora.dev/guides/dora-metrics/history/) says:
 
 Neither DORA page mentions low, medium, high or elite performance tiers. One third-party article says the tiers were removed, but I could not confirm that from DORA's pages. The 2023 and 2024 reports would settle it.
 
-Implications for Cairn:
+Implications for Tuig:
 - Time to restore should become **failed deployment recovery time**, which is measured per failed deployment rather than per incident.
 - **Deployment rework rate** is new. It is the share of deployments that are unplanned and result from a production incident.
 - Displaying "DORA bands" (issue #31) may be out of date. Verify the current guidance before building it.
@@ -61,12 +61,12 @@ The original wedge was install time, price and open source.
 
 | Claim | Verdict |
 |---|---|
-| **Install time** | Weakened. DevLake needs Compose or Helm plus a blueprint per connection, so a hosted app beats it. But Middleware's hosted cloud app already offers a self-serve login and a 15-day trial. Cairn would need to be measurably faster to first chart, which is testable but unproven. |
+| **Install time** | Weakened. DevLake needs Compose or Helm plus a blueprint per connection, so a hosted app beats it. But Middleware's hosted cloud app already offers a self-serve login and a 15-day trial. Tuig would need to be measurably faster to first chart, which is testable but unproven. |
 | **Price** | Weakened for small teams, and unknown against Middleware. Swarmia is free up to 9 developers. Larger teams pay $23 to $45 per developer per month for Swarmia, and LinearB's listed tiers start at 50+ developers. Middleware's paid prices were not found. There may be room for a cheaper DORA-only product for teams of roughly 10 to 50, but that is a hypothesis. |
 | **Open source** | Not a differentiator. Middleware and DevLake are both Apache-2.0, and Middleware also has a hosted app. |
 
 Overall: **the wedge as originally stated is not confirmed.** The open space that remains is narrower than "an open-source DX alternative". Candidate differentiators to test, not decisions:
-- **Currency with DORA.** Cairn could implement the current five-metric definitions (including failed deployment recovery time and rework rate), while Middleware's README and site still say four with MTTR. This is real but small, and a competitor can copy it quickly.
+- **Currency with DORA.** Tuig could implement the current five-metric definitions (including failed deployment recovery time and rework rate), while Middleware's README and site still say four with MTTR. This is real but small, and a competitor can copy it quickly.
 - **Transparency of the numbers.** The "preview what this rule counts" view and per-repo deploy rules, which address the weakness Four Keys itself documents for repos with releases but no deployments.
 - **A free tier for public repositories.** Swarmia's team-size limit doesn't address open-source maintainers, but DevLake already targets them.
 - **A different centre of gravity.** LinearB, Swarmia and DX all emphasise AI-impact measurement, which suggests DORA alone is commoditising. Earlier in this project an AI-tooling usage dashboard was the top-ranked idea, and this research makes that comparison worth revisiting.
@@ -78,7 +78,7 @@ Paul should decide whether to keep going with the DORA-first plan, narrow it to 
 Paul decided the wedge is **tight GitHub integration**: GitHub only, delivered as a GitHub App, using GitHub-native data. Two differentiators were chosen from the candidates above:
 
 1. **Currency with DORA.** Implement the current five-metric definitions, including failed deployment recovery time and deployment rework rate.
-2. **AI impact using Copilot metrics.** Join Copilot data with Cairn's own DORA data. The spike (issue #52) found that PR-level attribution comes from webhook events, with GitHub's Copilot usage metrics API as an optional second source for adoption and usage. Details are on [[Copilot Metrics API]].
+2. **AI impact using Copilot metrics.** Join Copilot data with Tuig's own DORA data. The spike (issue #52) found that PR-level attribution comes from webhook events, with GitHub's Copilot usage metrics API as an optional second source for adoption and usage. Details are on [[Copilot Metrics API]].
 
 Not selected for now: transparency of the numbers as a headline differentiator, and a free tier for public repositories. The "preview what this rule counts" view stays in the plan as a trust feature.
 

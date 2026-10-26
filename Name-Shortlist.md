@@ -2,6 +2,19 @@
 
 Screened on 2026-10-26 after the register checks on [[Trademark Search]] (Cairn) and [[Eolas Name Check]] turned up conflicts. The brief: short, satisfying, distinctive, not tied to one metric, and ideally a Gaelic word. This is a preliminary screen, **not a clearance search and not legal advice**.
 
+## Decision (2026-10-26)
+
+**Tuig** was chosen (Irish for "understand"). The project was renamed from Cairn, and the repository is now `baggerspion/tuig`.
+
+What was found for tuig specifically:
+
+- **UK register (live marks, classes 9, 35, 38, 42):** no TUIG mark. The only near result was TUIGA Yacht Club de Monaco and a related mark, in classes that are unrelated apart from class 35.
+- **Domains:** `tuig.dev`, `tuig.io`, `tuig.sh` and `tuig.co` free, `tuig.com` taken (checked with Verisign's RDAP).
+- **Packages and GitHub:** the npm name `tuig` is free. The GitHub user `tuig` is taken, and `tuighq`, `tuig-dev` and `tuig-metrics` are free.
+- **Existing projects with similar names:** a Rust crate `tuig-ui` (a character-grid UI library, about 389 downloads) and a Go library `tuigo` (terminal user interfaces). Both are small developer projects. They are in the developer-tools space, so some confusion is possible.
+
+Follow-ups, tracked in issues: choose and register a domain (#4), have a trade mark attorney run a proper clearance and check wider registers (#5), and decide whether to move the repo to a `tuighq` organisation (#7).
+
 ## Summary
 
 - Four names passed every screen: **tomhas**, **bealach**, **tuig** and **stiuir**. None is registered in the UK in the software classes, none shows up as an existing software product, and `.dev`, `.io`, `.sh` and `.co` are free for each.

@@ -1,5 +1,7 @@
 # Trademark search for "Cairn"
 
+> **Note:** Cairn was the project's working name until 2026-10-26. The project is now called **Tuig**. This page is kept as a record of the research. See [[Name Shortlist]].
+
 Research for issue #5. Searched on 2026-10-26. This is a preliminary check of the public register, **not a clearance search and not legal advice**.
 
 ## Summary

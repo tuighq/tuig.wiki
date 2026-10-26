@@ -1,5 +1,7 @@
 # Name check: "Eolas"
 
+> **Note:** Cairn was the project's working name until 2026-10-26. The project is now called **Tuig**. This page is kept as a record of the research. See [[Name Shortlist]].
+
 Checked on 2026-10-26 as a possible replacement for the working name "Cairn" (see [[Trademark Search]]). "Eolas" is the Irish word for knowledge or information. This is a preliminary check of public sources, **not a clearance search and not legal advice**.
 
 ## Summary
